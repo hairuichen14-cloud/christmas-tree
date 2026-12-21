@@ -219,6 +219,29 @@ function sparkle(x,y,s,a){
  ctx.lineTo(x+s*.25,y+s*.24);ctx.lineTo(x,y+s*1.8);ctx.lineTo(x-s*.25,y+s*.24);
  ctx.lineTo(x-s*1.4,y);ctx.lineTo(x-s*.26,y-s*.25);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
 }
+function drawSignature(x,y,size,growth){
+ const p=Math.max(0,Math.min(1,(growth-.28)/.55));
+ if(p<=0)return;
+ const fade=p*p*(3-2*p);
+ ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade;
+ ctx.font='600 '+size+'px system-ui, "Microsoft YaHei", sans-serif';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ const label='只属于z7的圣诞树', width=ctx.measureText(label).width;
+ const ink=ctx.createLinearGradient(x-width/2,y,x+width/2,y);
+ ink.addColorStop(0,'#83ccf2');ink.addColorStop(.48,'#f0f9ff');ink.addColorStop(1,'#a4d9ff');
+ ctx.fillStyle=ink;ctx.shadowColor='#69baff';ctx.shadowBlur=size*.42;
+ ctx.fillText(label,x,y);
+ const left=x-width*.55, right=x+width*.55, lineY=y+size*.68;
+ ctx.shadowBlur=size*.22;ctx.strokeStyle=ink;ctx.lineWidth=Math.max(.8,size*.045);
+ ctx.beginPath();ctx.moveTo(left,lineY);ctx.lineTo(left+(right-left)*fade,lineY);ctx.stroke();
+ const tip=left+(right-left)*fade;
+ ctx.fillStyle='#dff5ff';ctx.beginPath();
+ ctx.moveTo(tip,lineY-size*.19);ctx.lineTo(tip+size*.055,lineY-size*.045);
+ ctx.lineTo(tip+size*.16,lineY);ctx.lineTo(tip+size*.05,lineY+size*.045);
+ ctx.lineTo(tip,lineY+size*.19);ctx.lineTo(tip-size*.05,lineY+size*.045);
+ ctx.lineTo(tip-size*.16,lineY);ctx.lineTo(tip-size*.05,lineY-size*.045);
+ ctx.closePath();ctx.fill();ctx.restore();
+}
 function crystal(x,y,s,rot){
  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
  ctx.strokeStyle='#e7f6ff';ctx.lineWidth=Math.max(.85,s*.10);ctx.lineCap='round';
@@ -330,11 +353,15 @@ function draw(t){
   ctx.shadowBlur=0;ctx.font='11px system-ui, sans-serif';ctx.fillStyle='#a5bfdf';
   ctx.fillText('轻触冰晶  ·  收获祝福',480,512);ctx.globalAlpha=1;
  }
+ if(!view.portrait)drawSignature(775,285,21,grow);
  if(view.portrait){
   const d=canvas.width/Math.max(1,canvas.getBoundingClientRect().width);
   const w=canvas.width/d;
   ctx.setTransform(d,0,0,d,0,0);
   ctx.save();ctx.translate(w-10-960*.8,8);ctx.scale(.8,.8);drawVirgo(t);ctx.restore();
+  const h=canvas.height/d;
+  const captionY=Math.min(h-90,(view.oy+530*view.sy)/d+22);
+  drawSignature(w/2,captionY,16,grow);
  }
  frame=requestAnimationFrame(draw);
 }
